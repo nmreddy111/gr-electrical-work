@@ -1,6 +1,6 @@
 const CACHE = 'gr-quotation-v1';
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js';
-const FILES = ['./', './GR_Electrical_Works_Quotation.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(async c => {
