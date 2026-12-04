@@ -1,6 +1,6 @@
 {
   "name": "G.R. Electrical Works - Quotation & Invoice",
-  "short_name": "GR Quotation",
+  "short_name": "GR Electrical",
   "description": "Create and share quotations and invoices as PDF.",
   "start_url": "./index.html",
   "scope": "./",
