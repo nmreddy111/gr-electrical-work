@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G.R. Electrical Works - Quotation</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root { --navy:#44546a; --blue:#4472c4; --green:#70ad47; --grey:#a5a5a5; --ink:#222; }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#e9ecf1; font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif; font-size:14px; line-height:1.5; color:var(--ink); }
+
+  /* Entry panel (screen only) */
+  .app { display:flex; gap:16px; align-items:flex-start; justify-content:center; padding:16px; }
+  .panel { width:340px; flex:none; position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; background:#fff; border-radius:6px; padding:14px; box-shadow:0 2px 8px rgba(0,0,0,.15); font-size:13px; }
+  .panel h2 { margin:0 0 8px; font-size:16px; color:var(--navy); }
+  .panel h3 { margin:14px 0 4px; font-size:12px; text-transform:uppercase; letter-spacing:.8px; color:var(--navy); }
+  .panel label { display:block; margin-top:6px; color:#555; }
+  .panel label[hidden] { display:none; }
+  .sugg { position:fixed; z-index:100; display:none; background:#fff; border:1px solid #c5ccd6; border-radius:4px; box-shadow:0 4px 12px rgba(0,0,0,.15); max-height:200px; overflow:auto; font-size:13px; }
+  .sugg div { padding:7px 9px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sugg div:hover { background:#eef3fa; }
+  dialog { border:0; border-radius:8px; padding:18px; width:min(90vw,320px); box-shadow:0 8px 30px rgba(0,0,0,.25); font-size:14px; }
+  dialog::backdrop { background:rgba(0,0,0,.4); }
+  dialog h3 { margin:0 0 12px; font-size:16px; color:var(--navy); }
+  .dlg-btns { display:grid; gap:8px; }
+  .dlg-btns .btn { width:100%; }
+  .panel input, .panel textarea, .panel select { width:100%; padding:5px 7px; border:1px solid #c5ccd6; border-radius:4px; font:inherit; }
+  .panel textarea { resize:vertical; }
+  .grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .row { position:relative; border:1px solid #dde2ea; border-radius:4px; padding:6px; margin-bottom:6px; background:#f8fafc; }
+  .nums { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin-top:4px; }
+  .row .del { position:absolute; top:-8px; right:-6px; width:20px; height:20px; padding:0; border-radius:50%; background:#c0392b; color:#fff; border:0; cursor:pointer; line-height:1; }
+  .btn { background:var(--navy); color:#fff; border:0; padding:8px 14px; border-radius:4px; font:inherit; cursor:pointer; }
+  .btn.alt { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  /* Letterpad */
+  .page { width:210mm; min-height:297mm; background:#fff; display:flex; flex-direction:column; box-shadow:0 2px 12px rgba(0,0,0,.2); flex:none; }
+  header { position:relative; height:42mm; color:#fff; }
+  header .band { position:absolute; inset:0; width:100%; height:100%; }
+  .lh { position:relative; height:100%; display:flex; align-items:center; gap:6mm; padding:0 16mm; }
+  .mark { width:22mm; height:22mm; flex:none; }
+  .wm { display:flex; flex-direction:column; border-left:3px solid #f5b82e; padding-left:5mm; }
+  .wm .co { font-family:Georgia,"Times New Roman",serif; font-size:26px; font-weight:700; line-height:1; color:#fff; letter-spacing:1px; }
+  .wm .nm { display:flex; align-items:baseline; gap:10px; white-space:nowrap; }
+  .wm .tr { font-size:26px; font-weight:700; letter-spacing:3px; color:#f5b82e; }
+  .wm .tg { font-size:9px; letter-spacing:1.8px; text-transform:uppercase; color:rgba(255,255,255,.78); margin-top:7px; white-space:nowrap; }
+
+  main { flex:1; padding:9mm 16mm 6mm; }
+  .info { display:flex; justify-content:space-between; gap:10mm; margin-bottom:6mm; }
+  .label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--navy); margin-bottom:2px; }
+  .info dl { margin:0; display:grid; grid-template-columns:auto auto; column-gap:12px; align-content:start; }
+  .info dd { margin:0; font-weight:700; }
+  .pre { white-space:pre-line; }
+  .subject { font-weight:700; margin-bottom:4mm; }
+
+  table { width:100%; border-collapse:collapse; }
+  th { background:var(--navy); color:#fff; padding:7px 8px; font-weight:700; text-align:left; }
+  td { padding:7px 8px; border-bottom:1px solid #cfd5dd; vertical-align:top; }
+  .c { text-align:center; } .r { text-align:right; }
+  tbody .d { white-space:pre-line; }
+  tfoot td { font-weight:700; white-space:nowrap; }
+  tfoot tr:last-child td { border-top:2px solid var(--navy); border-bottom:2px solid var(--navy); }
+  .words { margin-top:3mm; font-size:13px; }
+  .note { margin-top:5mm; font-size:12.5px; font-style:italic; }
+
+  .tc { display:flex; justify-content:space-between; align-items:flex-end; gap:10mm; margin-top:8mm; }
+  .tc ol { margin:2px 0 0; padding-left:18px; font-size:13px; }
+  .sign { width:55mm; text-align:center; margin-left:auto; }
+  .sign div { margin-top:18mm; border-top:1px solid #777; padding-top:3px; font-weight:700; }
+
+  footer { background:#1f3a5f; color:#fff; font-size:11.5px; line-height:1.5; padding:5mm 16mm 4.5mm; border-top:2px solid #f5b82e; }
+  footer a { color:inherit; text-decoration:none; }
+  .fi { display:grid; grid-template-columns:1.6fr 1fr 1.2fr; }
+  .fi > div { padding:0 12px; border-left:1px solid rgba(255,255,255,.22); }
+  .fi > div:first-child { padding-left:0; border-left:0; }
+  .fi small { display:block; font-size:8.5px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:#f5b82e; margin-bottom:2px; }
+
+  .col { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .sharebar .btn { padding:12px 28px; font-size:16px; }
+
+  @media (max-width:900px) {
+    body { overflow-x:hidden; }
+    .app { flex-direction:column; align-items:stretch; padding:8px; }
+    .panel { width:100%; position:static; max-height:none; }
+    .panel input, .panel textarea, .panel select { font-size:16px; padding:9px 8px; } /* 16px avoids iOS zoom-on-focus */
+    .panel { text-align:center; }
+    .panel input, .panel textarea { text-align:start; }
+    .panel .btn { padding:11px 16px; }
+    .panel > .btn { display:block; margin:0 auto; }
+    .row .del { width:28px; height:28px; font-size:18px; }
+    .sharebar { position:sticky; bottom:0; z-index:5; width:100%; padding:8px 0; background:#e9ecf1; }
+    .sharebar .btn { width:100%; }
+  }
+
+  @media print {
+    .view { zoom:1 !important; }
+    .sharebar, .sugg { display:none !important; }
+    body { background:#fff; }
+    .panel { display:none; }
+    .app { display:block; padding:0; }
+    .page { box-shadow:none; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="panel">
+    <h2>Quotation Details</h2>
+
+    <h3>Client</h3>
+    <label>Name / Company<input id="toName" data-hist="toName"></label>
+    <label>Address<textarea id="toAddr" data-hist="toAddr" rows="2"></textarea></label>
+
+    <h3>Quotation</h3>
+    <div class="grid2">
+      <label>Type<select id="qtype"><option>Quotation</option><option>Invoice</option></select></label>
+      <label><span id="qnoL">Quotation No.</span><input id="qno"></label>
+      <label>Date<input id="qdate" type="date"></label>
+      <label>GST No.<input id="gstno" data-hist="gstno" maxlength="15" autocapitalize="characters" placeholder="e.g. 29ABCDE1234F1Z5"></label>
+      <label>GST %<input id="gst" type="number" min="0" step="any"></label>
+    </div>
+    <label>Subject / Site<textarea id="subject" data-hist="subject" rows="2" placeholder="e.g. Electrical works @ site name"></textarea></label>
+
+    <h3>Work Done</h3>
+    <div id="rows"></div>
+    <button type="button" class="btn alt" id="add">+ Add item</button>
+    <h3 id="termsH">Terms &amp; Note</h3>
+    <label>Terms (one per line)<textarea id="terms" rows="5"></textarea></label>
+    <label>Note<textarea id="note" rows="2"></textarea></label>
+
+  </aside>
+
+  <div class="col">
+  <div class="view" id="view">
+  <div class="page" id="page">
+    <header>
+      <svg class="band" width="794" height="159" viewBox="0 0 794 160" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0H794V160H0Z" fill="#1f3a5f"/>
+        <path d="M700 0H794V160H640Z" fill="#264a78"/>
+        <path d="M688 0 628 160" stroke="#f5b82e" stroke-width="3"/>
+        <path d="M0 154H794V160H0Z" fill="#f5b82e"/>
+      </svg>
+      <div class="lh">
+        <svg class="mark" width="72" height="72" viewBox="0 0 100 100" role="img" aria-label="G.R. Electrical Works logo">
+          <circle cx="50" cy="50" r="48" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="50" cy="50" r="43" fill="#f5b82e"/>
+          <path d="M40.78 41.3A14.5 14.5 0 1 0 44.5 51H31M65 34V68M65 37.5H71a7.5 7.5 0 0 1 0 15H65M72 53 82 68" fill="none" stroke="#1f3a5f" stroke-width="7"/>
+          <path d="M55 19 38.5 49H49L45.5 77 66 42H55Z" fill="#f5b82e" stroke="#f5b82e" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M55 19 38.5 49H49L45.5 77 66 42H55Z" fill="#fff"/>
+        </svg>
+        <div class="wm">
+          <div class="nm"><span class="co">G.R.</span><span class="tr">ELECTRICAL WORKS</span></div>
+          <div class="tg">Commercial &middot; Residential &middot; Industrial &mdash; Electrical &amp; Networking</div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="info">
+        <div>
+          <div class="label">To</div>
+          <b id="pName"></b>
+          <div class="pre" id="pAddr"></div>
+        </div>
+        <dl>
+          <dt id="pNoL">Quotation No.</dt><dd id="pNo"></dd>
+          <dt>Date</dt><dd id="pDate"></dd>
+          <dt>Type</dt><dd id="pType"></dd>
+          <dt id="pGstL">GST No.</dt><dd id="pGst"></dd>
+        </dl>
+      </div>
+
+      <div class="subject" id="pSub"></div>
+
+      <table>
+        <thead>
+          <tr><th class="c" style="width:9%">S.No</th><th>Description of Works</th><th class="c" style="width:14%">Qty</th><th class="r" style="width:13%">Rate (₹)</th><th class="r" style="width:18%">Amount (₹)</th></tr>
+        </thead>
+        <tbody id="pBody"></tbody>
+        <tfoot id="pFoot"></tfoot>
+      </table>
+      <div class="words"><b>Amount in words:</b> <span id="pWords"></span></div>
+      <div class="note" id="pNote"></div>
+
+      <div class="tc">
+        <div>
+          <div class="label" id="pTermsL">Terms &amp; Conditions</div>
+          <ol id="pTerms"></ol>
+        </div>
+        <div class="sign">
+          <div>Authorised Signatory</div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="fi">
+        <div><small>Address</small>#05, 3rd Cross, 11th Main, Anantapura,<br>Yelahanka, Bengaluru - 560064</div>
+        <div><small>Phone</small><a href="tel:+917676384375">+91-7676384375</a></div>
+        <div><small>Email</small><a href="mailto:govindar9@gmail.com">govindar9@gmail.com</a></div>
+      </div>
+    </footer>
+  </div>
+  </div>
+  <div class="sharebar">
+    <button type="button" class="btn" id="share">Save / Share PDF</button>
+  </div>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <h3>Save or share quotation</h3>
+  <div class="dlg-btns">
+    <button type="button" class="btn" id="a-share">Share (WhatsApp, Email...)</button>
+    <button type="button" class="btn" id="a-download">Download PDF</button>
+    <button type="button" class="btn alt" id="a-print">Print</button>
+    <button type="button" class="btn alt" id="a-cancel">Cancel</button>
+  </div>
+</dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = ['toName','toAddr','qno','qdate','subject','gst','terms','note','qtype','gstno'];
+const KEY = 'gr-quotation-v3';
+const TERMS = '30% advance along with the Purchase Order.\n60% against running bill.\nBalance 10% after work completion and bill verification.\nQuotation valid for 30 days from the date of issue.';
+const BLANK = { f:{ toName:'', toAddr:'', qno:'', qdate:new Date().toLocaleDateString('sv-SE'), subject:'', gst:'', terms:TERMS, note:'', qtype:'Invoice' },
+                items:[{ d:'', q:'', r:'', a:'' }] };
+let items = [];
+
+const money = n => n.toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const fmtDate = v => v ? new Date(v).toLocaleDateString('en-GB') : '—';
+
+const ONES = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'];
+const TENS = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+const int = n => n >= 1e7 ? int(Math.floor(n/1e7)) + ' Crore ' + int(n%1e7)
+  : n >= 1e5 ? int(Math.floor(n/1e5)) + ' Lakh ' + int(n%1e5)
+  : n >= 1e3 ? int(Math.floor(n/1e3)) + ' Thousand ' + int(n%1e3)
+  : n >= 100 ? ONES[Math.floor(n/100)] + ' Hundred ' + int(n%100)
+  : n >= 20 ? TENS[Math.floor(n/10)] + ' ' + ONES[n%10] : ONES[n];
+const words = n => {
+  const r = Math.floor(n), p = Math.round((n - r) * 100);
+  const s = (int(r) + (p ? ' and ' + int(p) + ' Paise' : '')).replace(/\s+/g, ' ').trim();
+  return s ? `${s} Rupees Only` : '—';
+};
+
+function cell(tag, text, cls = '') { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; }
+function tr(...cells) { const e = document.createElement('tr'); e.append(...cells); return e; }
+
+function render() {
+  const v = Object.fromEntries(FIELDS.map(k => [k, $(k).value]));
+  $('pName').textContent = v.toName;
+  $('pAddr').textContent = v.toAddr;
+  $('pNoL').textContent = $('qnoL').textContent = v.qtype + ' No.';
+  $('pNo').textContent = v.qno;
+  $('pNo').hidden = $('pNoL').hidden = !v.qno.trim();
+  $('pDate').textContent = fmtDate(v.qdate);
+  $('pType').textContent = v.qtype;
+  $('pGst').textContent = v.gstno.trim().toUpperCase();
+  $('pGst').hidden = $('pGstL').hidden = $('gst').parentElement.hidden = !v.gstno.trim();
+  $('pSub').textContent = v.subject ? 'Sub: ' + v.subject : '';
+  $('pNote').textContent = v.note ? 'Note: ' + v.note : '';
+  const terms = v.terms.split('\n').filter(t => t.trim());
+  $('pTerms').replaceChildren(...terms.map(t => cell('li', t)));
+  $('pTermsL').hidden = !terms.length;
+  $('termsH').hidden = $('terms').parentElement.hidden = $('pTerms').parentElement.hidden = v.qtype !== 'Quotation'; // terms only for quotations
+
+  $('pBody').replaceChildren(...items.map((it, i) => {
+    const a = parseFloat(it.a), r = parseFloat(it.r);
+    return tr(cell('td', i + 1, 'c'), cell('td', it.d, 'd'), cell('td', it.q, 'c'),
+              cell('td', isNaN(r) ? '–' : money(r), 'r'), cell('td', isNaN(a) ? '–' : money(a), 'r'));
+  }));
+
+  const gstPct = v.gstno.trim() ? parseFloat(v.gst) || 0 : 0; // GST % applies only with a GST number
+  const sub = items.reduce((s, it) => s + (parseFloat(it.a) || 0), 0), gstAmt = sub * gstPct / 100, total = sub + gstAmt;
+  const foot = [];
+  if (gstAmt) foot.push(tr(cell('td', 'Sub Total', 'r'), cell('td', '₹ ' + money(sub), 'r')),
+                        tr(cell('td', `GST @ ${gstPct}%`, 'r'), cell('td', '₹ ' + money(gstAmt), 'r')));
+  foot.push(tr(cell('td', 'TOTAL', 'r'), cell('td', '₹ ' + money(total), 'r')));
+  foot.forEach(row => { row.firstChild.colSpan = 4; });
+  $('pFoot').replaceChildren(...foot);
+  $('pWords').textContent = words(total);
+
+  localStorage.setItem(KEY, JSON.stringify({ f:v, items }));
+}
+
+function rowEl(it) {
+  const d = document.createElement('div'); d.className = 'row';
+  d.innerHTML = '<textarea rows="2" data-k="d" data-hist="d" placeholder="Description of work"></textarea>' +
+    '<div class="nums"><input data-k="q" data-hist="q" placeholder="Qty"><input data-k="r" data-hist="r" type="number" step="any" placeholder="Rate"><input data-k="a" type="number" step="any" placeholder="Amount"></div>' +
+    '<button type="button" class="del" title="Remove">×</button>';
+  d.querySelectorAll('[data-k]').forEach(e => { e.value = it[e.dataset.k]; });
+  return d;
+}
+const drawRows = () => $('rows').replaceChildren(...items.map(rowEl));
+
+function load(data) {
+  FIELDS.forEach(k => { $(k).value = data.f[k] ?? ''; });
+  items = data.items.map(i => ({ ...i }));
+  drawRows(); render();
+}
+
+$('rows').addEventListener('input', e => {
+  const row = e.target.closest('.row'), it = items[[...$('rows').children].indexOf(row)], k = e.target.dataset.k;
+  it[k] = e.target.value;
+  if (k === 'q' || k === 'r') { // auto amount = qty × rate
+    const q = parseFloat(it.q), r = parseFloat(it.r);
+    if (!isNaN(q) && !isNaN(r)) { it.a = String(Math.round(q * r * 100) / 100); row.querySelector('[data-k="a"]').value = it.a; }
+  }
+  render();
+});
+$('rows').addEventListener('click', e => {
+  if (!e.target.classList.contains('del')) return;
+  items.splice([...$('rows').children].indexOf(e.target.closest('.row')), 1);
+  if (!items.length) items.push({ ...BLANK.items[0] });
+  drawRows(); render();
+});
+$('add').onclick = () => { items.push({ ...BLANK.items[0] }); drawRows(); render(); };
+FIELDS.forEach(k => $(k).addEventListener('input', render));
+// Auto numbering: QT-2026-001 / INV-2026-001; the counter moves on once a PDF is issued (custom numbers are left alone)
+const PREFIX = { Quotation:'QT', Invoice:'INV' }, SKEY = 'gr-seq', seq = JSON.parse(localStorage.getItem(SKEY) || '{}');
+const pfx = t => `${PREFIX[t]}-${new Date().getFullYear()}`;
+const nextNo = t => `${pfx(t)}-${String((seq[pfx(t)] || 0) + 1).padStart(3, '0')}`;
+const autoNo = () => { const v = $('qno').value.trim(); if (!v || Object.keys(PREFIX).some(t => v === nextNo(t))) $('qno').value = nextNo($('qtype').value); };
+function issued() {
+  const m = $('qno').value.trim().match(/^([A-Z]+-\d{4})-(\d+)$/);
+  if (!m) return;
+  seq[m[1]] = Math.max(seq[m[1]] || 0, +m[2]); localStorage.setItem(SKEY, JSON.stringify(seq));
+  if (m[1] === pfx($('qtype').value)) $('qno').value = nextNo($('qtype').value);
+  render();
+}
+$('qtype').addEventListener('input', e => {
+  if (e.target.value === 'Quotation' && !$('terms').value.trim()) $('terms').value = TERMS; // default terms when empty
+  autoNo(); render();
+});
+
+// Autocomplete: suggest values entered before (saved when you leave a field)
+const HKEY = 'gr-history';
+let hist = JSON.parse(localStorage.getItem(HKEY) || '{}');
+const sugg = Object.assign(document.createElement('div'), { className:'sugg' });
+document.body.append(sugg);
+const hide = () => { sugg.style.display = 'none'; };
+function remember(k, v) {
+  v = v.trim(); if (!v) return;
+  hist[k] = [v, ...(hist[k] || []).filter(x => x !== v)].slice(0, 50);
+  localStorage.setItem(HKEY, JSON.stringify(hist));
+}
+function showSugg(el) {
+  const typed = el.value.trim(), list = (hist[el.dataset.hist] || []).filter(x => x.toLowerCase().includes(typed.toLowerCase()) && x !== typed).slice(0, 6);
+  if (!list.length) return hide();
+  const r = el.getBoundingClientRect();
+  Object.assign(sugg.style, { display:'block', left:r.left + 'px', top:r.bottom + 'px', width:r.width + 'px' });
+  sugg.replaceChildren(...list.map(x => Object.assign(document.createElement('div'), { textContent:x, onclick:() => {
+    el.value = x; el.dispatchEvent(new Event('input', { bubbles:true })); remember(el.dataset.hist, x); hide(); } })));
+}
+let t;
+document.addEventListener('focusin', e => { clearTimeout(t); if (e.target.dataset.hist) showSugg(e.target); });
+document.addEventListener('input', e => { if (e.target.dataset.hist) showSugg(e.target); });
+document.addEventListener('change', e => { if (e.target.dataset.hist) remember(e.target.dataset.hist, e.target.value); });
+document.addEventListener('focusout', () => { t = setTimeout(hide, 200); }); // delay so a tap on a suggestion still registers
+addEventListener('scroll', hide, true);
+
+// Scale the A4 page down to fit narrow screens
+const fit = () => { $('view').style.zoom = Math.min(1, (innerWidth - 32 - (innerWidth > 900 ? 356 : 0)) / 794); };
+addEventListener('resize', fit); fit();
+
+const dlg = $('dlg');
+$('share').onclick = () => { $('a-share').hidden = !navigator.share; dlg.showModal(); };
+$('a-share').onclick = () => act('share');
+$('a-download').onclick = () => act('download');
+$('a-print').onclick = () => { dlg.close(); print(); };
+$('a-cancel').onclick = () => dlg.close();
+
+async function act(mode) {
+  dlg.close();
+  if (typeof html2pdf === 'undefined') return alert('PDF tool could not load. Check your internet connection and reload.');
+  const btn = $('share'), label = btn.textContent, scrollPos = scrollY;
+  const stamp = new Date().toLocaleString('sv-SE').replace(/[-:]/g, '').replace(' ', '-'); // 20261204-075900
+  const name = `${($('qno').value.trim() || $('qtype').value).replace(/[\\/:*?"<>|\s]+/g, '-')}_${stamp}.pdf`;
+  btn.disabled = true; btn.textContent = 'Preparing PDF...'; scrollTo(0, 0); document.documentElement.style.overflow = 'hidden'; // no scrollbar width in the capture
+  // render a detached A4 copy at the top-left, so phone zoom and layout don't shift the PDF
+  const wrap = Object.assign(document.createElement('div'), { style:'position:absolute;left:0;top:0;width:210mm;background:#fff' });
+  const copy = $('page').cloneNode(true); copy.removeAttribute('id'); copy.style.minHeight = '1122px'; copy.style.boxShadow = 'none'; // 1122px = A4 height; any taller can spill onto a blank 2nd page
+  wrap.append(copy); document.body.append(wrap);
+  try {
+    const blob = await html2pdf().set({ margin:0, image:{ type:'jpeg', quality:.98 }, html2canvas:{ scale:2, x:0, scrollX:0, scrollY:0, windowWidth:794 }, // fixed A4 width: screen size must not shift the content
+      jsPDF:{ unit:'mm', format:'a4', orientation:'portrait' } }).from(copy).toPdf().get('pdf').then(pdf => {
+        if (pdf.getNumberOfPages() === 1) { pdf.setFillColor(31, 58, 95); pdf.rect(0, 296, 210, 1.5, 'F'); } // footer colour fills the sub-pixel gap at the bottom
+      }).outputPdf('blob');
+    const file = new File([blob], name, { type:'application/pdf' });
+    if (mode === 'share' && navigator.canShare?.({ files:[file] })) await navigator.share({ files:[file], title:name });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); URL.revokeObjectURL(a.href); }
+    issued();
+  } catch (err) { if (err.name !== 'AbortError') alert('Could not create the PDF: ' + err.message); }
+  wrap.remove(); document.documentElement.style.overflow = ''; scrollTo(0, scrollPos);
+  btn.disabled = false; btn.textContent = label;
+}
+const saved = JSON.parse(localStorage.getItem(KEY) || 'null') || BLANK;
+saved.f.qdate = BLANK.f.qdate; // date always defaults to today on open
+saved.f.qtype ||= BLANK.f.qtype; // older saved data has no type
+load(saved); autoNo(); render();
+navigator.serviceWorker?.register('sw.js').catch(() => {}); // installable/offline needs http(s) or localhost, not file://
+</script>
+</body>
+</html>
